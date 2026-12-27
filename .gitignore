@@ -1,0 +1,14 @@
+.secrets/
+*.key
+*.pem
+*treasury*.json
+*ledger*.json
+node_modules/
+.next/
+dist/
+bin/
+obj/
+.env
+.env.local
+.DS_Store
+Thumbs.db

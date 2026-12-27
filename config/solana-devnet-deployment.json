@@ -1,0 +1,21 @@
+{
+  "status": "PROVISIONED",
+  "network": "solana-devnet",
+  "rpcEndpoint": "https://api.devnet.solana.com",
+  "updatedAtUtc": "2026-12-27T03:07:34.058Z",
+  "treasuryPubkey": "6e6n8DRCsZVKouAF1maWajBRRbHtURVSwoJPjkVnZ7SN",
+  "treasurySolBalance": 2.495064,
+  "vrTokenMint": "7U4XFggXTef791T4UYmuUEUTwzX83UcMKqeoSYJHKjgz",
+  "vrTreasuryAta": "ynnoeM4W27fRTHrpwx3GKbBJwRzuCQ1GqAFxZjeQAEc",
+  "vrInitialMintedAmount": 100000000,
+  "nftCollectionAddress": "DQ16bLo4ec9zT4NzdZ9aLLdSCsaEth6yAV1SNHtPHL7o",
+  "sampleFullNftAddress": "AyXgnwU2EmUhwQuHbyy4wFWg4J9k6NN5Kurhg5DrVRD9",
+  "sampleFullNftName": "Wing of Storm +15 FULL #S1-0001",
+  "sampleFullNftTxSignature": "G2pU78SrUhwT3sGLPJYPaoBmUU4BFLLcLFRVL7AhVtLdZP4WTEowQG7vfPVYdxSYmarNsdrDUj58PtTaW9wJMZw",
+  "explorerUrls": {
+    "treasury": "https://explorer.solana.com/address/6e6n8DRCsZVKouAF1maWajBRRbHtURVSwoJPjkVnZ7SN?cluster=devnet",
+    "vrTokenMint": "https://explorer.solana.com/address/7U4XFggXTef791T4UYmuUEUTwzX83UcMKqeoSYJHKjgz?cluster=devnet",
+    "nftCollection": "https://explorer.solana.com/address/DQ16bLo4ec9zT4NzdZ9aLLdSCsaEth6yAV1SNHtPHL7o?cluster=devnet",
+    "sampleFullNft": "https://explorer.solana.com/address/AyXgnwU2EmUhwQuHbyy4wFWg4J9k6NN5Kurhg5DrVRD9?cluster=devnet"
+  }
+}

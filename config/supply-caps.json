@@ -1,0 +1,54 @@
+{
+  "$schemaComment": "Tetos globais de oferta (Supply Caps) por temporada (Fase 3). Decisão D4=A: itens únicos recebem UUID; joias usam lotes fungíveis.",
+  "seasonCode": "S1-LAUNCH",
+  "enabled": true,
+  "defaultReopenOnDestroyPct": 50.0,
+  "capReachedBehavior": "EVENT_CRAFT_ONLY",
+  "caps": [
+    {
+      "capKey": "WINGS_LV3_ALL",
+      "displayName": "Asas Nível 3 (Todas as Classes)",
+      "itemGroup": 12,
+      "itemNumbers": [36, 37, 38, 39, 40, 43, 50],
+      "maxActiveSupply": 25,
+      "reopenOnDestroyPct": 50.0,
+      "allowedOrigins": ["ChaosMachine", "EventReward"]
+    },
+    {
+      "capKey": "WEAPONS_380_ELITE",
+      "displayName": "Armas Nível 380 Elite (Bone Blade / Explosion / Viper / Sylph / Soleil)",
+      "itemGroup": 0,
+      "itemNumbers": [22, 23, 24],
+      "maxActiveSupply": 60,
+      "reopenOnDestroyPct": 50.0,
+      "allowedOrigins": ["BossDrop", "EventReward"]
+    },
+    {
+      "capKey": "WEAPONS_ARCHANGEL",
+      "displayName": "Armas Archangel (Absolute)",
+      "itemGroup": 0,
+      "itemNumbers": [19],
+      "maxActiveSupply": 15,
+      "reopenOnDestroyPct": 25.0,
+      "allowedOrigins": ["EventReward", "BossDrop"]
+    },
+    {
+      "capKey": "SETS_380_DRAGON_KNIGHT",
+      "displayName": "Peças de Set Nível 380 (Dragon Knight / Venom / Sylphid / Volcano / Sunlight)",
+      "itemGroup": 8,
+      "itemNumbers": [29, 30, 31, 32, 33],
+      "maxActiveSupply": 120,
+      "reopenOnDestroyPct": 50.0,
+      "allowedOrigins": ["BossDrop", "EventReward"]
+    },
+    {
+      "capKey": "FENRIR_GOLD",
+      "displayName": "Fenrir Dourado",
+      "itemGroup": 13,
+      "itemNumbers": [37],
+      "maxActiveSupply": 10,
+      "reopenOnDestroyPct": 0.0,
+      "allowedOrigins": ["ChaosMachine", "EventReward"]
+    }
+  ]
+}

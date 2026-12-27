@@ -1,0 +1,226 @@
+{
+  "$schemaComment": "Catálogo Oficial de Itens FULL elegíveis a NFT — Future Mu (Fase 9 / Solana). Somente itens FULL obtidos in-game podem ser convertidos em NFT; itens comuns permanecem 100% off-chain. Política estrita Anti-P2W.",
+  "projectName": "Future Mu",
+  "network": "solana-devnet",
+  "token": {
+    "name": "Future Mu VR",
+    "symbol": "VR",
+    "decimals": 6,
+    "antiP2W": true,
+    "allowedUtilities": [
+      "NftMarketplaceSettlement",
+      "ValidatorStakingCollateral",
+      "EscrowServiceFee",
+      "CosmeticsOnlyStore"
+    ],
+    "forbiddenUtilities": [
+      "DirectPowerItemSale",
+      "StatBoostPurchase",
+      "ExpOrDropBoostPurchase"
+    ]
+  },
+  "nftPolicy": {
+    "onlyFullItemsEligible": true,
+    "mintOnlyFromInGameOrigin": true,
+    "requireTrackedItemUuid": true,
+    "requireAccountOfflineForBridge": true,
+    "bridgeMode": "LockInGameAndMintNft_BurnOrLockNftToUnlockInGame",
+    "collectionName": "Future Mu — Full Relics"
+  },
+  "fullQualificationProfiles": {
+    "EXCELLENT_FULL_380": {
+      "description": "Equipamento 380 Excellent FULL (+15, +28 Life, Luck, Skill se aplicável, 6/6 Excellent Options e Opção 380 PvP).",
+      "minLevel": 15,
+      "minLifeOption": 28,
+      "requireLuck": true,
+      "requireSkillIfSupported": true,
+      "minExcellentOptions": 6,
+      "requireOption380": true,
+      "minSocketCount": 0
+    },
+    "EXCELLENT_FULL_ARCHANGEL": {
+      "description": "Arma Archangel (Divine) FULL (+15, +28 Life, Luck, Skill, 6/6 Excellent Options).",
+      "minLevel": 15,
+      "minLifeOption": 28,
+      "requireLuck": true,
+      "requireSkillIfSupported": true,
+      "minExcellentOptions": 6,
+      "requireOption380": false,
+      "minSocketCount": 0
+    },
+    "SOCKET_FULL_5S": {
+      "description": "Equipamento Socket FULL (+15, +28 Life, Luck, Skill se aplicável, 5/5 Sockets abertos).",
+      "minLevel": 15,
+      "minLifeOption": 28,
+      "requireLuck": true,
+      "requireSkillIfSupported": true,
+      "minExcellentOptions": 0,
+      "requireOption380": false,
+      "minSocketCount": 5
+    },
+    "WINGS_LV3_FULL": {
+      "description": "Asa/Capa Nível 3 FULL (+15, +28 Life ou +7% HP Rec, Luck e 4/4 opções especiais de Asa Lv3).",
+      "minLevel": 15,
+      "minLifeOption": 28,
+      "requireLuck": true,
+      "requireSkillIfSupported": false,
+      "minExcellentOptions": 4,
+      "requireOption380": false,
+      "minSocketCount": 0
+    },
+    "JEWELERY_FULL": {
+      "description": "Ring ou Pendant FULL (+15, +7% HP Rec / adicional máximo, 6/6 Excellent Options).",
+      "minLevel": 15,
+      "minLifeOption": 7,
+      "requireLuck": false,
+      "requireSkillIfSupported": false,
+      "minExcellentOptions": 6,
+      "requireOption380": false,
+      "minSocketCount": 0
+    },
+    "UNIQUE_MOUNT_GOLD": {
+      "description": "Montaria especial única (Fenrir Dourado) obtida exclusivamente in-game.",
+      "minLevel": 0,
+      "minLifeOption": 0,
+      "requireLuck": false,
+      "requireSkillIfSupported": false,
+      "minExcellentOptions": 0,
+      "requireOption380": false,
+      "minSocketCount": 0,
+      "requiredSpecialOption": "GoldFenrir"
+    }
+  },
+  "eligibleCategories": [
+    {
+      "categoryKey": "WINGS_LV3_FULL",
+      "displayName": "Asas e Capas Nível 3 FULL",
+      "tier": "MYTHIC",
+      "profile": "WINGS_LV3_FULL",
+      "supplyCapKey": "WINGS_LV3_ALL",
+      "items": [
+        { "group": 12, "number": 36, "name": "Wing of Storm", "classes": ["Blade Master"] },
+        { "group": 12, "number": 37, "name": "Wing of Eternal", "classes": ["Grand Master"] },
+        { "group": 12, "number": 38, "name": "Wing of Illusion", "classes": ["High Elf"] },
+        { "group": 12, "number": 39, "name": "Wing of Ruin", "classes": ["Duel Master"] },
+        { "group": 12, "number": 40, "name": "Cape of Emperor", "classes": ["Lord Emperor"] },
+        { "group": 12, "number": 43, "name": "Wing of Dimension", "classes": ["Dimension Master"] },
+        { "group": 12, "number": 50, "name": "Cape of Overrule", "classes": ["Fist Master"] }
+      ]
+    },
+    {
+      "categoryKey": "WEAPONS_ARCHANGEL_FULL",
+      "displayName": "Armas Archangel (Divine) FULL",
+      "tier": "MYTHIC",
+      "profile": "EXCELLENT_FULL_ARCHANGEL",
+      "supplyCapKey": "WEAPONS_ARCHANGEL",
+      "items": [
+        { "group": 0, "number": 19, "name": "Divine Sword of Archangel", "classes": ["DK", "MG"] },
+        { "group": 2, "number": 13, "name": "Divine Scepter of Archangel", "classes": ["DL"] },
+        { "group": 4, "number": 18, "name": "Divine Crossbow of Archangel", "classes": ["Elf"] },
+        { "group": 5, "number": 10, "name": "Divine Staff of Archangel", "classes": ["DW", "MG"] },
+        { "group": 5, "number": 36, "name": "Divine Stick of Archangel", "classes": ["Summoner"] }
+      ]
+    },
+    {
+      "categoryKey": "MOUNTS_MYTHIC",
+      "displayName": "Montarias Míticas",
+      "tier": "MYTHIC",
+      "profile": "UNIQUE_MOUNT_GOLD",
+      "supplyCapKey": "FENRIR_GOLD",
+      "items": [
+        { "group": 13, "number": 37, "name": "Horn of Fenrir (Gold)", "classes": ["All"] }
+      ]
+    },
+    {
+      "categoryKey": "WEAPONS_380_FULL",
+      "displayName": "Armas Nível 380 Elite FULL",
+      "tier": "LEGENDARY",
+      "profile": "EXCELLENT_FULL_380",
+      "supplyCapKey": "WEAPONS_380_ELITE",
+      "items": [
+        { "group": 0, "number": 22, "name": "Bone Blade", "classes": ["DK"] },
+        { "group": 0, "number": 23, "name": "Explosion Blade", "classes": ["MG"] },
+        { "group": 0, "number": 35, "name": "Phoenix Soul Star", "classes": ["Rage Fighter"] },
+        { "group": 2, "number": 14, "name": "Soleil Scepter", "classes": ["DL"] },
+        { "group": 4, "number": 21, "name": "Sylph Wind Bow", "classes": ["Elf"] },
+        { "group": 5, "number": 12, "name": "Grand Viper Staff", "classes": ["DW"] },
+        { "group": 5, "number": 20, "name": "Eternal Wing Stick", "classes": ["Summoner"] }
+      ]
+    },
+    {
+      "categoryKey": "SETS_380_FULL",
+      "displayName": "Sets Nível 380 FULL (Peça por Peça)",
+      "tier": "LEGENDARY",
+      "profile": "EXCELLENT_FULL_380",
+      "supplyCapKey": "SETS_380_DRAGON_KNIGHT",
+      "sets": [
+        { "number": 29, "name": "Dragon Knight", "groups": [7, 8, 9, 10, 11], "classes": ["DK"] },
+        { "number": 30, "name": "Venom Mist", "groups": [7, 8, 9, 10, 11], "classes": ["DW"] },
+        { "number": 31, "name": "Sylphid Ray", "groups": [7, 8, 9, 10, 11], "classes": ["Elf"] },
+        { "number": 32, "name": "Volcano", "groups": [8, 9, 10, 11], "classes": ["MG"] },
+        { "number": 33, "name": "Sunlight", "groups": [7, 8, 9, 10, 11], "classes": ["DL"] },
+        { "number": 43, "name": "Aura", "groups": [7, 8, 9, 10, 11], "classes": ["Summoner"] },
+        { "number": 73, "name": "Phoenix Soul", "groups": [7, 8, 9, 11], "classes": ["Rage Fighter"] }
+      ]
+    },
+    {
+      "categoryKey": "SETS_SOCKET_400_FULL",
+      "displayName": "Sets Socket (Lv 400) FULL 5 Sockets",
+      "tier": "EPIC",
+      "profile": "SOCKET_FULL_5S",
+      "supplyCapKey": "SETS_SOCKET_400",
+      "sets": [
+        { "number": 45, "name": "Titan", "groups": [7, 8, 9, 10, 11], "classes": ["DK"] },
+        { "number": 46, "name": "Brave", "groups": [7, 8, 9, 10, 11], "classes": ["DK"] },
+        { "number": 47, "name": "Phantom", "groups": [8, 9, 10, 11], "classes": ["MG"] },
+        { "number": 48, "name": "Destroy", "groups": [8, 9, 10, 11], "classes": ["MG"] },
+        { "number": 49, "name": "Seraphim", "groups": [7, 8, 9, 10, 11], "classes": ["Elf"] },
+        { "number": 50, "name": "Faith", "groups": [7, 8, 9, 10, 11], "classes": ["Elf"] },
+        { "number": 51, "name": "Paewang", "groups": [7, 8, 9, 10, 11], "classes": ["DL"] },
+        { "number": 52, "name": "Hades", "groups": [7, 8, 9, 10, 11], "classes": ["DW"] }
+      ]
+    },
+    {
+      "categoryKey": "WEAPONS_SHIELDS_SOCKET_FULL",
+      "displayName": "Armas e Escudos Socket FULL 5 Sockets",
+      "tier": "EPIC",
+      "profile": "SOCKET_FULL_5S",
+      "supplyCapKey": "WEAPONS_SHIELDS_SOCKET",
+      "items": [
+        { "group": 0, "number": 26, "name": "Flamberge", "classes": ["DK"] },
+        { "group": 0, "number": 27, "name": "Sword Breaker", "classes": ["DK"] },
+        { "group": 0, "number": 28, "name": "Imperial Sword", "classes": ["MG"] },
+        { "group": 2, "number": 16, "name": "Frost Mace", "classes": ["Elf"] },
+        { "group": 2, "number": 17, "name": "Absolute Scepter", "classes": ["DL"] },
+        { "group": 4, "number": 23, "name": "Stinger Bow", "classes": ["Elf"] },
+        { "group": 5, "number": 30, "name": "Deadly Staff", "classes": ["MG"] },
+        { "group": 5, "number": 31, "name": "Imperial Staff", "classes": ["DW"] },
+        { "group": 6, "number": 17, "name": "Crimson Glory", "classes": ["DK"] },
+        { "group": 6, "number": 18, "name": "Salamander Shield", "classes": ["MG"] },
+        { "group": 6, "number": 19, "name": "Frost Barrier", "classes": ["Elf"] },
+        { "group": 6, "number": 20, "name": "Guardian Shield", "classes": ["DW"] }
+      ]
+    },
+    {
+      "categoryKey": "JEWELERY_FULL",
+      "displayName": "Rings e Pendants FULL (6 Opções)",
+      "tier": "RARE",
+      "profile": "JEWELERY_FULL",
+      "supplyCapKey": "JEWELERY_FULL_ELITE",
+      "items": [
+        { "group": 13, "number": 8, "name": "Ring of Ice", "classes": ["All"] },
+        { "group": 13, "number": 9, "name": "Ring of Poison", "classes": ["All"] },
+        { "group": 13, "number": 21, "name": "Ring of Fire", "classes": ["All"] },
+        { "group": 13, "number": 22, "name": "Ring of Earth", "classes": ["All"] },
+        { "group": 13, "number": 23, "name": "Ring of Wind", "classes": ["All"] },
+        { "group": 13, "number": 24, "name": "Ring of Magic", "classes": ["All"] },
+        { "group": 13, "number": 12, "name": "Pendant of Lightning", "classes": ["All"] },
+        { "group": 13, "number": 13, "name": "Pendant of Fire", "classes": ["All"] },
+        { "group": 13, "number": 25, "name": "Pendant of Ice", "classes": ["All"] },
+        { "group": 13, "number": 26, "name": "Pendant of Wind", "classes": ["All"] },
+        { "group": 13, "number": 27, "name": "Pendant of Water", "classes": ["All"] },
+        { "group": 13, "number": 28, "name": "Pendant of Ability", "classes": ["All"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "$schemaComment": "Fonte única de verdade do Tokenomics do Future Mu (Fase 9 — Solana). Modelo 100% Anti-P2W com oferta máxima fixa e zero emissão por monstros.",
+  "projectName": "Future Mu",
+  "seasonCode": "S1-LAUNCH",
+  "network": "solana-devnet",
+  "token": {
+    "name": "Future Mu VR",
+    "symbol": "VR",
+    "decimals": 6,
+    "fixedMaxSupply": 100000000,
+    "monsterDropEmission": 0,
+    "mintAuthorityRevokedOnMainnet": true,
+    "freezeAuthorityEnabled": false
+  },
+  "antiP2W": {
+    "directPowerItemSaleForbidden": true,
+    "expOrDropBoostForbidden": true,
+    "statBoostForbidden": true,
+    "onlyFullInGameItemsEligibleForNft": true,
+    "nonFullItemsAlwaysOffChain": true
+  },
+  "fees": {
+    "marketplaceP2PPercent": 5.0,
+    "marketplaceSplit": {
+      "treasuryPct": 30,
+      "validatorsPct": 30,
+      "eventsPrizePoolPct": 25,
+      "burnPct": 15
+    },
+    "nftBridgeMintFlatVr": 25,
+    "nftBridgeMintSplit": {
+      "burnPct": 50,
+      "treasuryPct": 50
+    },
+    "cosmeticsStoreVrDiscountPct": 10
+  },
+  "allocation": [
+    {
+      "key": "ecosystem_events_pool",
+      "label": "Fundo de Eventos Competitivos & Temporadas",
+      "percent": 35,
+      "amountVr": 35000000,
+      "vestingRule": "Liberado exclusivamente por resultados de Castle Siege, Crywolf e rankings sazonais sob teto anti-inflação."
+    },
+    {
+      "key": "liquidity_market",
+      "label": "Liquidez DEX / Formação de Mercado",
+      "percent": 25,
+      "amountVr": 25000000,
+      "vestingRule": "Liquidez bloqueada (LP Lock) para compra e venda estável de $VR pelos jogadores."
+    },
+    {
+      "key": "validators_escrow",
+      "label": "Recompensas de Validadores & Escrow",
+      "percent": 15,
+      "amountVr": 15000000,
+      "vestingRule": "Distribuído gradualmente a validadores com stake ativo em $VR que auditam trocas P2P."
+    },
+    {
+      "key": "treasury_operations",
+      "label": "Tesouro, Infraestrutura, Anti-Cheat & Marketing",
+      "percent": 15,
+      "amountVr": 15000000,
+      "vestingRule": "Custos de servidores, proteção DDoS, auditorias de segurança e crescimento orgânico."
+    },
+    {
+      "key": "team_vested",
+      "label": "Equipe & Desenvolvimento (Vesting Longo)",
+      "percent": 10,
+      "amountVr": 10000000,
+      "vestingRule": "12 meses de cliff (0% liberado no ano 1) + liberação linear ao longo de 36 meses."
+    }
+  ],
+  "bridgeGuards": {
+    "requireAccountOffline": true,
+    "requireTrackedItemUuid": true,
+    "minAccountAgeDaysForMint": 7,
+    "maxDailyWithdrawVrPerAccount": 25000,
+    "cooldownSecondsBetweenBridges": 300
+  }
+}
