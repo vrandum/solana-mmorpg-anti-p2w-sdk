@@ -33,8 +33,9 @@
 
 Todos os links abaixo estão ativos e verificáveis no Solana Explorer (`devnet`):
 
-| Artefato | Endereço / Assinatura | Solana Explorer |
+| Artefato | Endereço / Assinatura | Link Verificável |
 | :--- | :--- | :--- |
+| **Repositório Público Open-Source (MIT)** | `vrandum/solana-mmorpg-anti-p2w-sdk` | https://github.com/vrandum/solana-mmorpg-anti-p2w-sdk |
 | **Treasury Devnet** | `6e6n8DRCsZVKouAF1maWajBRRbHtURVSwoJPjkVnZ7SN` | https://explorer.solana.com/address/6e6n8DRCsZVKouAF1maWajBRRbHtURVSwoJPjkVnZ7SN?cluster=devnet |
 | **Token SPL `$VR` (100M, 6 dec, `freezeAuthority=null`)** | `7U4XFggXTef791T4UYmuUEUTwzX83UcMKqeoSYJHKjgz` | https://explorer.solana.com/address/7U4XFggXTef791T4UYmuUEUTwzX83UcMKqeoSYJHKjgz?cluster=devnet |
 | **Coleção Metaplex Core (`Future Mu — Full Relics`)** | `DQ16bLo4ec9zT4NzdZ9aLLdSCsaEth6yAV1SNHtPHL7o` | https://explorer.solana.com/address/DQ16bLo4ec9zT4NzdZ9aLLdSCsaEth6yAV1SNHtPHL7o?cluster=devnet |
