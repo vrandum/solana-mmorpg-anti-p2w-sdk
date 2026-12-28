@@ -38,6 +38,9 @@ import {
   type CreateListingInput,
 } from "./marketplaceService.js";
 import { getPersistenceStatus } from "./postgresSync.js";
+import { getLiveSeasonRankings, getSeasonRankings } from "./rankingsService.js";
+
+const OPENMU_LIVE_API_URL = process.env.OPENMU_LIVE_API_URL ?? "http://127.0.0.1:5000";
 
 const pendingChallenges = new Map<string, WalletChallenge>();
 const verifiedLinks = new Map<string, { accountName: string; walletPubkey: string; verifiedAtUtc: string }>();
@@ -64,9 +67,11 @@ async function readJsonBody<T>(req: IncomingMessage): Promise<T> {
 export function createBridgeServer(options?: {
   ledgerPath?: string;
   marketLedgerPath?: string;
+  openMuApiUrl?: string;
 }): http.Server {
   const ledgerPath = options?.ledgerPath ?? DEFAULT_LEDGER_PATH;
   const marketLedgerPath = options?.marketLedgerPath ?? DEFAULT_MARKET_LEDGER_PATH;
+  const openMuApiUrl = options?.openMuApiUrl ?? OPENMU_LIVE_API_URL;
   const connection = new Connection(RPC_ENDPOINT, "confirmed");
 
   return http.createServer(async (req, res) => {
@@ -234,15 +239,26 @@ export function createBridgeServer(options?: {
 
       if (req.method === "POST" && pathname === "/api/solana/nft/lock-and-mint") {
         const body = await readJsonBody<LockAndMintRequest>(req);
-        const record = await lockAndMintFullNft(body, ledgerPath);
+        const record = await lockAndMintFullNft(body, ledgerPath, openMuApiUrl);
         sendJson(res, 201, { status: "Minted", record });
         return;
       }
 
       if (req.method === "POST" && pathname === "/api/solana/nft/return-and-unlock") {
         const body = await readJsonBody<ReturnAndUnlockRequest>(req);
-        const record = await returnAndUnlockFullNft(body, ledgerPath);
+        const record = await returnAndUnlockFullNft(body, ledgerPath, openMuApiUrl);
         sendJson(res, 200, { status: "ReturnedToGame", record });
+        return;
+      }
+
+      if (req.method === "GET" && pathname === "/api/solana/custody") {
+        try {
+          const upstream = await fetch(`${openMuApiUrl}/api/futuremu/bridge/custody`);
+          const data = await upstream.json();
+          sendJson(res, upstream.status, data);
+        } catch (err) {
+          sendJson(res, 503, { error: `OpenMU offline em ${openMuApiUrl}`, details: String(err) });
+        }
         return;
       }
 
@@ -285,6 +301,39 @@ export function createBridgeServer(options?: {
         const body = await readJsonBody<CosmeticOrderInput>(req);
         const order = createCosmeticOrder(body, marketLedgerPath);
         sendJson(res, 201, { ordered: true, order });
+        return;
+      }
+
+      if (req.method === "GET" && pathname === "/api/solana/rankings") {
+        sendJson(res, 200, await getLiveSeasonRankings(marketLedgerPath, openMuApiUrl));
+        return;
+      }
+
+      if (req.method === "GET" && pathname === "/api/solana/live-economy") {
+        try {
+          const upstream = await fetch(`${openMuApiUrl}/api/futuremu/economy`);
+          if (!upstream.ok) {
+            sendJson(res, 502, { error: `OpenMU economy API retornou HTTP ${upstream.status}` });
+            return;
+          }
+          sendJson(res, 200, await upstream.json());
+        } catch (err) {
+          sendJson(res, 503, { error: `OpenMU offline em ${openMuApiUrl}`, details: String(err) });
+        }
+        return;
+      }
+
+      if (req.method === "GET" && pathname.startsWith("/api/solana/character/") && pathname.endsWith("/full-items")) {
+        const charName = decodeURIComponent(
+          pathname.slice("/api/solana/character/".length, pathname.length - "/full-items".length),
+        );
+        try {
+          const upstream = await fetch(`${openMuApiUrl}/api/futuremu/character/${encodeURIComponent(charName)}/full-items`);
+          const data = await upstream.json();
+          sendJson(res, upstream.status, data);
+        } catch (err) {
+          sendJson(res, 503, { error: `OpenMU offline em ${openMuApiUrl}`, details: String(err) });
+        }
         return;
       }
 

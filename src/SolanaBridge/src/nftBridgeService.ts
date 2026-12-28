@@ -43,6 +43,7 @@ export interface MintFeeSplit {
 export interface NftBridgeRecord {
   bridgeId: string;
   accountName: string;
+  characterName?: string;
   itemUuid: string;
   itemName: string;
   sku: string;
@@ -54,6 +55,11 @@ export interface NftBridgeRecord {
   assetAddress: string;
   status: "Minted" | "ReturnedToGame";
   itemStatusInGame: "NftLocked" | "Active";
+  inGameLockSynced?: boolean;
+  inGameLockLocation?: string;
+  inGameLockSlot?: number;
+  inGameRestoredLocation?: string;
+  inGameRestoredSlot?: number;
   mintTxSignature: string;
   explorerAssetUrl: string;
   explorerMintTxUrl: string;
@@ -187,13 +193,63 @@ export function getBridgeSummary(ledgerPath: string = DEFAULT_LEDGER_PATH) {
 
 export interface LockAndMintRequest {
   accountName: string;
+  characterName?: string;
+  syncInGameLock?: boolean;
   ownerWallet?: string;
   candidate: NftCandidateInput;
+}
+
+function getOpenMuBridgeHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const secret = process.env.FUTUREMU_BRIDGE_SECRET?.trim();
+  if (secret) headers["X-Bridge-Secret"] = secret;
+  return headers;
+}
+
+async function callOpenMuBridgeLock(
+  openMuApiUrl: string,
+  payload: { accountName: string; characterName: string; itemUuid: string },
+): Promise<{ location?: string; slot?: number }> {
+  const res = await fetch(`${openMuApiUrl}/api/futuremu/bridge/lock-item`, {
+    method: "POST",
+    headers: getOpenMuBridgeHeaders(),
+    body: JSON.stringify(payload),
+  });
+  const body = (await res.json().catch(() => ({}))) as { error?: string; location?: string; slot?: number };
+  if (!res.ok) {
+    throw new BridgeHttpError(
+      res.status,
+      body.error ?? `OpenMU recusou o bloqueio in-game do item (HTTP ${res.status}).`,
+      body,
+    );
+  }
+  return body;
+}
+
+async function callOpenMuBridgeUnlock(
+  openMuApiUrl: string,
+  payload: { accountName?: string; characterName?: string; itemUuid: string },
+): Promise<{ restoredLocation?: string; restoredSlot?: number }> {
+  const res = await fetch(`${openMuApiUrl}/api/futuremu/bridge/unlock-item`, {
+    method: "POST",
+    headers: getOpenMuBridgeHeaders(),
+    body: JSON.stringify(payload),
+  });
+  const body = (await res.json().catch(() => ({}))) as { error?: string; restoredLocation?: string; restoredSlot?: number };
+  if (!res.ok) {
+    throw new BridgeHttpError(
+      res.status,
+      body.error ?? `OpenMU recusou a restauracao in-game do item (HTTP ${res.status}).`,
+      body,
+    );
+  }
+  return body;
 }
 
 export async function lockAndMintFullNft(
   req: LockAndMintRequest,
   ledgerPath: string = DEFAULT_LEDGER_PATH,
+  openMuApiUrl?: string,
 ): Promise<NftBridgeRecord> {
   const accountName = req.accountName?.trim();
   if (!accountName) {
@@ -242,43 +298,68 @@ export async function lockAndMintFullNft(
   const tokenomics = loadTokenomics();
   const feeSplit = computeMintFeeSplit(tokenomics);
 
-  const umi = createUmiWithTreasury(treasury);
-  const collection = await fetchCollectionV1(umi, umiPublicKey(deployment.nftCollectionAddress));
-  const assetSigner = generateSigner(umi);
+  const shouldSyncInGame = Boolean(req.characterName?.trim() && req.syncInGameLock !== false && openMuApiUrl);
+  let inGameLockInfo: { location?: string; slot?: number } | null = null;
+  if (shouldSyncInGame && openMuApiUrl && req.characterName) {
+    inGameLockInfo = await callOpenMuBridgeLock(openMuApiUrl, {
+      accountName,
+      characterName: req.characterName.trim(),
+      itemUuid: req.candidate.itemUuid,
+    });
+  }
+
+  let mintTxSignature: string;
+  let assetAddress: string;
   const sku = `${req.candidate.itemGroup}:${req.candidate.itemNumber}`;
   const serialSuffix = ledger.bridges.length + 2;
   const nftName = `${decision.itemName ?? "Future Mu Item"} +${req.candidate.level} FULL #S1-${String(serialSuffix).padStart(4, "0")}`;
 
-  const mintResult = await create(umi, {
-    asset: assetSigner,
-    collection,
-    owner: umiPublicKey(ownerPubkeyStr),
-    name: nftName,
-    uri: `https://futuremu.local/metadata/items/${req.candidate.itemUuid}.json`,
-    plugins: [
-      {
-        type: "Attributes",
-        attributeList: [
-          { key: "project", value: "Future Mu" },
-          { key: "season", value: tokenomics.seasonCode },
-          { key: "account", value: accountName },
-          { key: "item_uuid", value: req.candidate.itemUuid },
-          { key: "sku", value: sku },
-          { key: "profile", value: decision.qualificationProfile ?? "UNKNOWN" },
-          { key: "tier", value: decision.tier ?? "RARE" },
-          { key: "origin", value: req.candidate.originSource },
-          { key: "anti_p2w", value: "true" },
-        ],
-      },
-    ],
-  }).sendAndConfirm(umi);
+  try {
+    const umi = createUmiWithTreasury(treasury);
+    const collection = await fetchCollectionV1(umi, umiPublicKey(deployment.nftCollectionAddress));
+    const assetSigner = generateSigner(umi);
 
-  const mintTxSignature = bs58.encode(mintResult.signature);
-  const assetAddress = assetSigner.publicKey.toString();
+    const mintResult = await create(umi, {
+      asset: assetSigner,
+      collection,
+      owner: umiPublicKey(ownerPubkeyStr),
+      name: nftName,
+      uri: `https://futuremu.local/metadata/items/${req.candidate.itemUuid}.json`,
+      plugins: [
+        {
+          type: "Attributes",
+          attributeList: [
+            { key: "project", value: "Future Mu" },
+            { key: "season", value: tokenomics.seasonCode },
+            { key: "account", value: accountName },
+            { key: "item_uuid", value: req.candidate.itemUuid },
+            { key: "sku", value: sku },
+            { key: "profile", value: decision.qualificationProfile ?? "UNKNOWN" },
+            { key: "tier", value: decision.tier ?? "RARE" },
+            { key: "origin", value: req.candidate.originSource },
+            { key: "anti_p2w", value: "true" },
+          ],
+        },
+      ],
+    }).sendAndConfirm(umi);
+
+    mintTxSignature = bs58.encode(mintResult.signature);
+    assetAddress = assetSigner.publicKey.toString();
+  } catch (err) {
+    if (shouldSyncInGame && openMuApiUrl && req.characterName) {
+      await callOpenMuBridgeUnlock(openMuApiUrl, {
+        accountName,
+        characterName: req.characterName.trim(),
+        itemUuid: req.candidate.itemUuid,
+      }).catch(() => undefined);
+    }
+    throw err;
+  }
 
   const record: NftBridgeRecord = {
     bridgeId: crypto.randomUUID(),
     accountName,
+    characterName: req.characterName?.trim() || undefined,
     itemUuid: req.candidate.itemUuid,
     itemName: nftName,
     sku,
@@ -290,6 +371,9 @@ export async function lockAndMintFullNft(
     assetAddress,
     status: "Minted",
     itemStatusInGame: "NftLocked",
+    inGameLockSynced: shouldSyncInGame,
+    inGameLockLocation: inGameLockInfo?.location,
+    inGameLockSlot: inGameLockInfo?.slot,
     mintTxSignature,
     explorerAssetUrl: explorerAddress(assetAddress),
     explorerMintTxUrl: explorerTx(mintTxSignature),
@@ -311,6 +395,7 @@ export interface ReturnAndUnlockRequest {
 export async function returnAndUnlockFullNft(
   req: ReturnAndUnlockRequest,
   ledgerPath: string = DEFAULT_LEDGER_PATH,
+  openMuApiUrl?: string,
 ): Promise<NftBridgeRecord> {
   if (!req.assetAddress?.trim() && !req.itemUuid?.trim()) {
     throw new BridgeHttpError(400, "Informe assetAddress ou itemUuid para Return & Unlock.");
@@ -365,6 +450,16 @@ export async function returnAndUnlockFullNft(
       collection: umiPublicKey(record.collectionAddress),
     }).sendAndConfirm(umi);
     returnTxSignature = bs58.encode(burnResult.signature);
+  }
+
+  if (record.inGameLockSynced && openMuApiUrl) {
+    const unlocked = await callOpenMuBridgeUnlock(openMuApiUrl, {
+      accountName: record.accountName,
+      characterName: record.characterName,
+      itemUuid: record.itemUuid,
+    });
+    record.inGameRestoredLocation = unlocked.restoredLocation;
+    record.inGameRestoredSlot = unlocked.restoredSlot;
   }
 
   record.status = "ReturnedToGame";

@@ -6,6 +6,7 @@ import type { DevnetDeploymentData } from "@/lib/phase9Data";
 interface BridgeRecord {
   bridgeId: string;
   accountName: string;
+  characterName?: string;
   itemUuid: string;
   itemName: string;
   sku: string;
@@ -14,6 +15,11 @@ interface BridgeRecord {
   assetAddress: string;
   status: "Minted" | "ReturnedToGame";
   itemStatusInGame: "NftLocked" | "Active";
+  inGameLockSynced?: boolean;
+  inGameLockLocation?: string;
+  inGameLockSlot?: number;
+  inGameRestoredLocation?: string;
+  inGameRestoredSlot?: number;
   explorerAssetUrl: string;
   explorerMintTxUrl: string;
   explorerReturnTxUrl?: string;
@@ -94,6 +100,97 @@ export function SolanaWeb3Panel({ deployment }: { deployment: DevnetDeploymentDa
   const [bridgeBusy, setBridgeBusy] = useState<boolean>(false);
   const [bridgeSummary, setBridgeSummary] = useState<BridgeSummaryResponse | null>(null);
   const [bridgeNotice, setBridgeNotice] = useState<string>("");
+
+  // Leitura real de itens FULL do personagem no OpenMU
+  interface LiveFullItem {
+    itemUuid: string;
+    itemName: string;
+    itemGroup: number;
+    itemNumber: number;
+    level: number;
+    lifeOption: number;
+    hasLuck: boolean;
+    supportsSkill: boolean;
+    hasSkill: boolean;
+    excellentOptionCount: number;
+    socketCount: number;
+    slot: number;
+    location: string;
+  }
+  const [charSearchName, setCharSearchName] = useState<string>("test0Dl");
+  const [liveCharInfo, setLiveCharInfo] = useState<{
+    accountName: string;
+    characterName: string;
+    characterClass: string;
+    isAccountOffline: boolean;
+    items: LiveFullItem[];
+  } | null>(null);
+  const [liveCharMsg, setLiveCharMsg] = useState<string>("");
+
+  async function handleLoadCharacterFullItems() {
+    setLiveCharMsg(`Consultando itens FULL de '${charSearchName}' no servidor OpenMU...`);
+    try {
+      const res = await fetch(`${BRIDGE_BASE}/api/solana/character/${encodeURIComponent(charSearchName.trim())}/full-items`);
+      const data = await res.json();
+      if (!res.ok) {
+        setLiveCharInfo(null);
+        setLiveCharMsg(`Não encontrado: ${data.error ?? res.status}`);
+        return;
+      }
+      setLiveCharInfo(data);
+      setAccountName(data.accountName);
+      setLiveCharMsg(`${data.fullItemCount} item(ns) FULL encontrados em ${data.characterName} (${data.characterClass}) — Conta ${data.isAccountOffline ? "OFFLINE (pronta p/ mint)" : "ONLINE (deslogue para mintar)"}.`);
+    } catch (err) {
+      setLiveCharMsg(`Erro ao consultar OpenMU via SolanaBridge: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function handleMintLiveFullItem(item: LiveFullItem) {
+    if (!liveCharInfo) return;
+    setBridgeBusy(true);
+    setBridgeNotice(`Mintando '${item.itemName} +${item.level} FULL' na Solana Devnet...`);
+    try {
+      const res = await fetch(`${BRIDGE_BASE}/api/solana/nft/lock-and-mint`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          accountName: liveCharInfo.accountName,
+          characterName: liveCharInfo.characterName,
+          syncInGameLock: true,
+          ownerWallet: walletAddress || undefined,
+          candidate: {
+            itemUuid: item.itemUuid,
+            itemName: item.itemName,
+            itemGroup: item.itemGroup,
+            itemNumber: item.itemNumber,
+            level: item.level,
+            lifeOption: item.lifeOption,
+            hasLuck: item.hasLuck,
+            supportsSkill: item.supportsSkill,
+            hasSkill: item.hasSkill,
+            excellentOptionCount: item.excellentOptionCount,
+            hasOption380: false,
+            socketCount: item.socketCount,
+            originSource: "BossDrop",
+            status: "Active",
+            isAccountOffline: liveCharInfo.isAccountOffline,
+          },
+        }),
+      });
+      const data = (await res.json()) as { record?: BridgeRecord; error?: string };
+      if (res.ok && data.record) {
+        setBridgeNotice(`NFT FULL '${data.record.itemName}' mintado na Solana Devnet e bloqueado em custódia no PostgreSQL! Asset: ${data.record.assetAddress}`);
+        await refreshBridges();
+        await handleLoadCharacterFullItems();
+      } else {
+        setBridgeNotice(`Mint recusado: ${data.error ?? res.status}`);
+      }
+    } catch (err) {
+      setBridgeNotice(`Erro ao mintar item FULL: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setBridgeBusy(false);
+    }
+  }
 
   async function refreshBridges() {
     try {
@@ -263,8 +360,14 @@ export function SolanaWeb3Panel({ deployment }: { deployment: DevnetDeploymentDa
       });
       const data = (await res.json()) as { record?: BridgeRecord; error?: string };
       if (res.ok && data.record) {
-        setBridgeNotice(`NFT devolvido ao jogo com sucesso! Item destravado (Active).`);
+        const restoreTxt = data.record.inGameRestoredLocation
+          ? ` Restaurado em ${data.record.inGameRestoredLocation} (slot ${data.record.inGameRestoredSlot}).`
+          : "";
+        setBridgeNotice(`NFT devolvido ao jogo com sucesso! Item destravado (Active).${restoreTxt}`);
         await refreshBridges();
+        if (liveCharInfo) {
+          await handleLoadCharacterFullItems();
+        }
       } else {
         setBridgeNotice(`Return & Unlock recusado: ${data.error ?? res.status}`);
       }
@@ -410,6 +513,69 @@ export function SolanaWeb3Panel({ deployment }: { deployment: DevnetDeploymentDa
         )}
       </div>
 
+      {/* Meus Itens FULL Reais do OpenMU */}
+      <div style={{ background: "#111827", border: "1px solid #4c1d95", borderRadius: 12, padding: "1.25rem" }}>
+        <h2 style={{ marginTop: 0, fontSize: "1.2rem", color: "#e9d5ff" }}>
+          2B. Meus Itens FULL no Jogo (OpenMU Ao Vivo → Mintar NFT Solana Devnet)
+        </h2>
+        <p style={{ color: "#94a3b8", fontSize: "0.86rem", marginTop: 0 }}>
+          Carrega os itens <strong>FULL (6+ opts / Sovereign Void / Asas Lv3–Lv5)</strong> diretamente do seu personagem no servidor OpenMU e permite mintar como NFT real na coleção Metaplex Core.
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem", alignItems: "center", marginBottom: "0.75rem" }}>
+          <input
+            type="text"
+            value={charSearchName}
+            onChange={(e) => setCharSearchName(e.target.value)}
+            placeholder="Personagem (ex: test0Dl ou VRANDUM)"
+            style={{ background: "#0b0f17", color: "#e6edf3", border: "1px solid #334155", borderRadius: 8, padding: "0.55rem 0.75rem", minWidth: 220 }}
+          />
+          <button
+            type="button"
+            onClick={handleLoadCharacterFullItems}
+            style={{ background: "#7c3aed", color: "#fff", border: 0, borderRadius: 8, padding: "0.58rem 1.05rem", fontWeight: 700, cursor: "pointer" }}
+          >
+            Carregar Itens FULL do Personagem
+          </button>
+        </div>
+        {liveCharMsg && (
+          <div style={{ background: "#0b0f17", border: "1px solid #1e293b", borderRadius: 8, padding: "0.6rem 0.85rem", fontSize: "0.84rem", color: "#fde68a", marginBottom: "0.75rem" }}>
+            {liveCharMsg}
+          </div>
+        )}
+        {liveCharInfo && liveCharInfo.items.length > 0 && (
+          <div style={{ display: "grid", gap: "0.6rem", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
+            {liveCharInfo.items.slice(0, 18).map((it) => (
+              <div key={it.itemUuid} style={{ background: "#0b0f17", border: "1px solid #312e81", borderRadius: 10, padding: "0.75rem", display: "grid", gap: "0.35rem" }}>
+                <div style={{ fontWeight: 700, color: "#e9d5ff", fontSize: "0.92rem" }}>
+                  {it.itemName} +{it.level}
+                </div>
+                <div style={{ fontSize: "0.78rem", color: "#94a3b8" }}>
+                  {it.location} (slot {it.slot}) · {it.excellentOptionCount} Exc opts · {it.hasLuck ? "Luck" : "Sem Luck"} · Life +{it.lifeOption}
+                </div>
+                <button
+                  type="button"
+                  disabled={bridgeBusy || !liveCharInfo.isAccountOffline}
+                  onClick={() => handleMintLiveFullItem(it)}
+                  style={{
+                    marginTop: "0.25rem",
+                    background: !bridgeBusy && liveCharInfo.isAccountOffline ? "#059669" : "#334155",
+                    color: "#fff",
+                    border: 0,
+                    borderRadius: 6,
+                    padding: "0.45rem 0.75rem",
+                    fontWeight: 700,
+                    fontSize: "0.8rem",
+                    cursor: !bridgeBusy && liveCharInfo.isAccountOffline ? "pointer" : "not-allowed",
+                  }}
+                >
+                  {liveCharInfo.isAccountOffline ? "Mintar NFT FULL na Solana Devnet" : "Deslogue do jogo p/ Mintar (Anti-Dupe)"}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Validador de Elegibilidade FULL */}
       <div style={{ background: "#111827", border: "1px solid #1f2937", borderRadius: 12, padding: "1.25rem" }}>
         <h2 style={{ marginTop: 0, fontSize: "1.2rem" }}>3. Testar Regra Anti-Dupe / Item FULL na Ponte</h2>
@@ -502,7 +668,14 @@ export function SolanaWeb3Panel({ deployment }: { deployment: DevnetDeploymentDa
                       </span>
                     </div>
                     <div style={{ color: "#94a3b8", fontFamily: "monospace", fontSize: "0.78rem" }}>
-                      UUID: {b.itemUuid} · Conta: {b.accountName}
+                      UUID: {b.itemUuid} · Conta: {b.accountName}{b.characterName ? ` (${b.characterName})` : ""}
+                      {b.inGameLockSynced && (
+                        <span style={{ color: "#38bdf8" }}>
+                          {b.status === "Minted"
+                            ? ` · DB Custody (${b.inGameLockLocation ?? "DB"} slot ${b.inGameLockSlot ?? "?"})`
+                            : ` · Restaurado no DB (${b.inGameRestoredLocation ?? "Vault"} slot ${b.inGameRestoredSlot ?? "?"})`}
+                        </span>
+                      )}
                     </div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", alignItems: "center" }}>
                       <a href={b.explorerAssetUrl} target="_blank" rel="noreferrer" style={{ color: "#38bdf8" }}>
